@@ -1,13 +1,14 @@
+import { FiFilm } from "react-icons/fi";
+
 const EmptyState = ({
   message = "No watch history yet",
-  hint = "Search and add movies or series to get started",
-  emoji = "🍿",
+  hint = "Search for a title above to add your first entry.",
   actionLabel,
   onAction,
 }) => {
   return (
     <div className="text-center py-24 text-text-secondary animate-fade-in">
-      <div className="text-6xl mb-4" aria-hidden="true">{emoji}</div>
+      <FiFilm className="mx-auto mb-4" size={32} aria-hidden="true" />
       <h2 className="text-2xl font-semibold mb-2 text-text-primary">{message}</h2>
       {hint && <p className="text-sm">{hint}</p>}
       {actionLabel && onAction && (

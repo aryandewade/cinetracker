@@ -1,20 +1,23 @@
 import https from 'https';
 
-export default function handler(req, res) {
+export default function handler(req, res, apiKey = process.env.TMDB_API_KEY) {
   const query = req.query.query;
   if (!query) {
     return res.status(400).json({ error: 'Query parameter is required' });
   }
 
   // Fail closed if the key is missing — never fall back to a committed key.
-  const TMDB_KEY = process.env.TMDB_API_KEY;
-  if (!TMDB_KEY) {
+  if (!apiKey) {
     return res.status(500).json({ error: 'TMDB_API_KEY is not configured on the server.' });
   }
 
-  const tmdbUrl = `https://api.tmdb.org/3/search/multi?api_key=${TMDB_KEY}&query=${encodeURIComponent(query)}`;
+  const tmdbUrl = `https://api.tmdb.org/3/search/multi?api_key=${apiKey}&query=${encodeURIComponent(query)}`;
 
   https.get(tmdbUrl, (tmdbRes) => {
+    if (tmdbRes.statusCode !== 200) {
+      tmdbRes.resume();
+      return res.status(tmdbRes.statusCode === 404 ? 404 : 502).json({ error: 'Movie database unavailable.' });
+    }
     let data = '';
     tmdbRes.on('data', chunk => data += chunk);
     tmdbRes.on('end', () => {
@@ -40,7 +43,7 @@ export default function handler(req, res) {
         res.status(500).json({ error: e.message });
       }
     });
-  }).on('error', err => {
-    res.status(500).json({ error: err.message });
+  }).setTimeout(7000, function () { this.destroy(new Error('Movie database timed out')); }).on('error', () => {
+    res.status(502).json({ error: 'Movie database unavailable.' });
   });
 }

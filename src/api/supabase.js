@@ -1,14 +1,6 @@
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL;
 const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY;
 
-// Fail fast — no hardcoded fallbacks in source control.
-if (!SUPABASE_URL || !SUPABASE_ANON_KEY) {
-  throw new Error(
-    "Missing VITE_SUPABASE_URL or VITE_SUPABASE_ANON_KEY. " +
-      "Configure them in your .env file (see .env.example)."
-  );
-}
-
 const TOKEN_KEY = "cineTrack_supabase_token";
 const REFRESH_TOKEN_KEY = "cineTrack_supabase_refresh";
 const USER_KEY = "cineTrack_supabase_user";
@@ -65,6 +57,8 @@ function mapMediaItemFromDB(item) {
   if (!item) return item;
   return {
     ...item,
+    storageId: item.id,
+    id: item.id.startsWith(`${item.user_id}:`) ? item.id.slice(item.user_id.length + 1) : item.id,
     watchedOn: item.watched_on !== undefined ? item.watched_on : item.watchedOn,
     episodesWatched: item.episodes_watched !== undefined ? item.episodes_watched : item.episodesWatched,
     totalEpisodes: item.total_episodes !== undefined ? item.total_episodes : item.totalEpisodes
@@ -100,6 +94,7 @@ async function refreshSession() {
 
 // Supabase REST Helper
 async function supabaseFetch(endpoint, options = {}, isRetry = false) {
+  if (!SUPABASE_URL || !SUPABASE_ANON_KEY) throw new Error("Account services are unavailable. You can still use your local diary.");
   const token = getToken();
   const headers = {
     "Content-Type": "application/json",
@@ -390,13 +385,16 @@ export async function fetchUserMedia() {
   }
 }
 
-export async function saveMediaItem(item) {
-  const user = getStoredUser();
-  if (!user) throw new Error("Unauthorized");
+// Older rows used the film ID alone. Keep those rows editable in place.
+function mediaStorageId(item, userId) {
+  if (item.user_id === userId) return item.storageId || item.id;
+  return `${userId}:${item.id || crypto.randomUUID()}`;
+}
 
-  const mediaRow = {
-    id: item.id || ("m_" + Date.now() + "_" + Math.random().toString(36).substring(2, 7)),
-    user_id: user.id,
+function toMediaRow(item, userId) {
+  return {
+    id: mediaStorageId(item, userId),
+    user_id: userId,
     title: item.title,
     poster: item.poster || null,
     type: item.type || "movie",
@@ -410,6 +408,12 @@ export async function saveMediaItem(item) {
     notes: item.notes || "",
     is_public: true
   };
+}
+
+export async function saveMediaItem(item) {
+  const user = getStoredUser();
+  if (!user) throw new Error("Unauthorized");
+  const mediaRow = toMediaRow(item, user.id);
 
   const res = await supabaseFetch("/rest/v1/media_items", {
     method: "POST",
@@ -422,10 +426,11 @@ export async function saveMediaItem(item) {
   return { item: res && Array.isArray(res) && res.length > 0 ? mapMediaItemFromDB(res[0]) : mapMediaItemFromDB(mediaRow) };
 }
 
-export async function deleteMediaItem(itemId) {
+export async function deleteMediaItem(item) {
   const user = getStoredUser();
   if (!user) throw new Error("Unauthorized");
 
+  const itemId = typeof item === "object" ? mediaStorageId(item, user.id) : item;
   await supabaseFetch(`/rest/v1/media_items?id=eq.${encodeURIComponent(itemId)}&user_id=eq.${user.id}`, {
     method: "DELETE"
   });
@@ -437,22 +442,7 @@ export async function syncLocalMedia(items) {
   const user = getStoredUser();
   if (!user || !Array.isArray(items) || items.length === 0) return { data: [] };
 
-  const rows = items.map(item => ({
-    id: item.id || ("m_" + Date.now() + "_" + Math.random().toString(36).substring(2, 7)),
-    user_id: user.id,
-    title: item.title,
-    poster: item.poster || null,
-    type: item.type || "movie",
-    status: item.status || "watched",
-    rating: item.rating ? String(item.rating) : null,
-    review: item.review || "",
-    watched_on: item.watchedOn || item.watched_on || null,
-    seasons: item.seasons || null,
-    episodes_watched: Number(item.episodesWatched || item.episodes_watched) || 0,
-    total_episodes: Number(item.totalEpisodes || item.total_episodes) || 0,
-    notes: item.notes || "",
-    is_public: true
-  }));
+  const rows = items.map(item => toMediaRow(item, user.id));
 
   const res = await supabaseFetch("/rest/v1/media_items", {
     method: "POST",
@@ -502,30 +492,11 @@ export async function fetchUserProfile(usernameOrId) {
   if (!usernameOrId) throw new Error("Username or ID required");
   const cleanParam = String(usernameOrId).trim().replace(/^@/, "");
 
-  let targetUser = null;
-  // Try querying by lowercase username or by ID
-  try {
-    const profs = await supabaseFetch(
-      `/rest/v1/profiles?or=(username.ilike.${encodeURIComponent(cleanParam)},id.eq.${encodeURIComponent(cleanParam)})`,
-      { method: "GET" }
-    );
-    if (profs && profs.length > 0) {
-      targetUser = profs[0];
-    }
-  } catch (err) {
-    // If UUID format mismatch or filter error, fallback to username query only
-    try {
-      const profsByName = await supabaseFetch(
-        `/rest/v1/profiles?username=ilike.${encodeURIComponent(cleanParam)}`,
-        { method: "GET" }
-      );
-      if (profsByName && profsByName.length > 0) {
-        targetUser = profsByName[0];
-      }
-    } catch {
-      // Ignored
-    }
-  }
+  const isId = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(cleanParam);
+  const filter = isId ? "id" : "username";
+  const value = isId ? cleanParam : cleanParam.toLowerCase();
+  const profiles = await supabaseFetch(`/rest/v1/profiles?${filter}=eq.${encodeURIComponent(value)}`);
+  const targetUser = profiles?.[0];
 
   if (!targetUser) {
     throw new Error(`User profile "@${cleanParam}" not found.`);

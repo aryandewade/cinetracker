@@ -1,17 +1,15 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
   :root {
-    --color-background: #ffffff;
-    --color-surface: #f3f4f6;
+    --color-background: #f6f4ed;
+    --color-surface: #eeece4;
     --color-primary: #000000;
-    --color-text-primary: #111827;
-    --color-text-secondary: #6b7280;
-    --color-border: #e5e7eb;
+    --color-text-primary: #171814;
+    --color-text-secondary: #64655d;
+    --color-border: #d1d0c6;
 
     /* Rating Colors - RGB values for opacity support */
     --color-rating-skip: 244 114 182;
@@ -25,20 +23,21 @@
   }
 
   .dark {
-    --color-background: #0b0f19;
-    --color-surface: #1e293b;
-    --color-primary: #ffffff;
-    --color-text-primary: #f3f4f6;
-    --color-text-secondary: #94a3b8;
-    --color-border: #334155;
+    color-scheme: dark;
+    --color-background: #11120f;
+    --color-surface: #20211d;
+    --color-primary: #f6f4ed;
+    --color-text-primary: #eeece4;
+    --color-text-secondary: #aeafa4;
+    --color-border: #393b33;
   }
 }
 
 body {
   background-color: var(--color-background);
   color: var(--color-text-primary);
-  font-family: 'Inter', sans-serif;
-  transition: background-color 0.3s ease, color 0.3s ease;
+  font-family: Arial, Helvetica, sans-serif;
+
 }
 
 /* Scrollbar styling */

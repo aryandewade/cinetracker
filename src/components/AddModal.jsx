@@ -7,9 +7,12 @@ const AddModal = ({ item, onClose, onSave, isEdit = false }) => {
 
   // The modal remounts for every open/edit, so lazy initializers are enough —
   // no setState-inside-effect cascade needed.
-  const [date, setDate] = useState(
-    item?.watchedOn || new Date().toISOString().split("T")[0]
-  );
+  const [date, setDate] = useState(() => {
+    if (item?.watchedOn) return item.watchedOn.slice(0, 10);
+    const today = new Date();
+    today.setMinutes(today.getMinutes() - today.getTimezoneOffset());
+    return today.toISOString().slice(0, 10);
+  });
   const [rating, setRating] = useState(item?.rating || "");
   const [review, setReview] = useState(item?.review || "");
   const [isWatchLater, setIsWatchLater] = useState(item?.status === "watch-later");
@@ -31,7 +34,7 @@ const AddModal = ({ item, onClose, onSave, isEdit = false }) => {
   };
 
   const inputClass =
-    "w-full bg-surface dark:bg-slate-800 border border-transparent focus:border-text-secondary outline-none p-2 rounded-lg text-text-primary transition-colors";
+    "w-full bg-surface dark:bg-slate-800 border border-border focus:border-[var(--accent)] outline-none p-2 rounded-lg text-text-primary transition-colors";
 
   return (
     <div
@@ -41,11 +44,11 @@ const AddModal = ({ item, onClose, onSave, isEdit = false }) => {
       aria-modal="true"
       aria-label={isEdit ? "Edit entry" : "Add movie"}
       onClick={backdropClick(onClose)}
-      className="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-50 animate-fade-in outline-none"
+      className="form-backdrop fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-50 animate-fade-in outline-none"
     >
-      <div className="bg-surface dark:bg-slate-900 border border-border dark:border-slate-800 p-6 rounded-2xl w-[360px] md:w-[400px] shadow-2xl transition-all">
+      <div className="bg-surface border border-border p-6 rounded-lg w-[min(92vw,400px)] max-h-[90dvh] overflow-auto shadow-2xl transition-all">
         <h2 className="text-xl font-bold mb-6 text-text-primary">
-          {isEdit ? "Edit Entry" : "Add Movie"}
+          {item.title || (isEdit ? "Edit entry" : "Log film")}
         </h2>
 
         {!isWatchLater && (
@@ -66,7 +69,7 @@ const AddModal = ({ item, onClose, onSave, isEdit = false }) => {
             <label htmlFor="cine-rating" className="block text-xs font-semibold text-text-secondary uppercase mb-1">Rating</label>
             <select
               id="cine-rating"
-              className={`${inputClass} appearance-none cursor-pointer`}
+              className={`${inputClass} cursor-pointer`}
               value={rating}
               onChange={(e) => setRating(e.target.value)}
             >
@@ -127,7 +130,7 @@ const AddModal = ({ item, onClose, onSave, isEdit = false }) => {
             onChange={(e) => setIsWatchLater(e.target.checked)}
             className="w-4 h-4 rounded border-gray-300 text-text-primary focus:ring-text-secondary cursor-pointer"
           />
-          <label htmlFor="watchLater" className="text-sm text-text-primary cursor-pointer select-none">Add to Watch Later</label>
+          <label htmlFor="watchLater" className="text-sm text-text-primary cursor-pointer select-none">Save to watchlist</label>
         </div>
 
         <div className="flex justify-end gap-3 mt-6 border-t border-border dark:border-slate-800 pt-4">
@@ -135,8 +138,9 @@ const AddModal = ({ item, onClose, onSave, isEdit = false }) => {
             Cancel
           </button>
           <button
+            disabled={!isWatchLater && !date}
             onClick={handleSave}
-            className="bg-text-primary text-background px-6 py-2 rounded-full text-sm font-semibold hover:opacity-90 transition-opacity"
+            className="dialog-primary bg-[var(--accent)] text-black disabled:opacity-40 px-6 py-2 rounded text-sm font-semibold hover:opacity-90 transition-opacity"
           >
             {isEdit ? "Update" : "Save"}
           </button>

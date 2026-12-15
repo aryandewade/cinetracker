@@ -15,9 +15,9 @@ const MediaCard = ({ item, onDelete, onEdit, onViewDetails }) => {
   return (
     <div
       className="group w-full cursor-pointer animate-fade-in select-none"
-      onClick={() => onViewDetails && onViewDetails(item)}
     >
       <div className="relative aspect-[2/3] w-full rounded-xl overflow-hidden bg-slate-200 dark:bg-slate-800 shadow-md transition-all duration-300 group-hover:shadow-2xl group-hover:scale-[1.02]">
+        <button className="absolute inset-0 z-[1]" aria-label={`View ${item.title} details`} onClick={() => onViewDetails?.(item)} />
         {showPoster ? (
           <img
             src={posterUrl}
@@ -49,7 +49,7 @@ const MediaCard = ({ item, onDelete, onEdit, onViewDetails }) => {
 
         {/* Action Buttons — always visible on touch, hover-reveal on desktop */}
         {(onEdit || onDelete) && (
-          <div className="absolute top-2 right-2 flex gap-2 opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity duration-200">
+          <div className="absolute top-2 right-2 z-[2] flex gap-2 opacity-100 md:opacity-0 md:group-hover:opacity-100 focus-within:opacity-100 transition-opacity duration-200">
             {onEdit && (
               <button
                 aria-label={`Edit ${item.title || "entry"}`}
@@ -75,7 +75,7 @@ const MediaCard = ({ item, onDelete, onEdit, onViewDetails }) => {
       {/* Info Section - Below Image */}
       <div className="mt-3 px-1">
         <h3 className="text-[15px] font-bold text-text-primary leading-snug line-clamp-1 group-hover:text-text-primary/80 transition-colors">
-          {item.title || item.Title}
+          <button onClick={() => onViewDetails?.(item)}>{item.title || item.Title}</button>
         </h3>
         <p className="text-[12px] text-text-secondary mt-1 font-semibold">
           {item.type ? item.type.toUpperCase() : "MOVIE"} • {item.year || item.Year || (item.watchedOn ? new Date(item.watchedOn).getFullYear() : "N/A")}

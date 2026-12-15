@@ -68,30 +68,31 @@ export default function AuthModal({ isOpen, onClose, onSuccess }) {
       tabIndex={-1}
       role="dialog"
       aria-modal="true"
-      aria-label={mode === "login" ? "Sign in to Cinetracker" : "Create a Cinetracker account"}
+      aria-label={mode === "login" ? "Sign in to CineTrack" : "Create a CineTrack account"}
       onClick={backdropClick(onClose)}
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-md animate-fade-in outline-none"
+      className="form-backdrop fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-md animate-fade-in outline-none"
     >
-      <div className="bg-surface dark:bg-slate-900 border border-border dark:border-slate-800 rounded-3xl w-full max-w-md overflow-hidden shadow-2xl relative outline-none">
+      <div className="bg-surface border border-border dark:border-slate-800 rounded-lg w-full max-w-md max-h-[92dvh] flex flex-col overflow-auto shadow-2xl relative outline-none">
         {/* Header */}
         <div className="p-6 pb-4 border-b border-border dark:border-slate-800 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-red-600/20 text-red-500 flex items-center justify-center text-xl">
+            <div className="w-10 h-10 rounded-2xl bg-[var(--accent)]/10 text-[var(--accent)] flex items-center justify-center text-xl">
               <FaFilm />
             </div>
             <div>
               <h2 className="text-xl font-bold text-text-primary tracking-tight">
-                {mode === "login" ? "Welcome Back to Cinetrack" : "Join Cinetrack"}
+                {mode === "login" ? "Welcome back" : "Join CineTrack"}
               </h2>
               <p className="text-xs text-text-secondary">
                 {mode === "login"
-                  ? "Log in to sync your database watchlist"
+                  ? "Sign in to sync your diary and watchlist."
                   : "Create an account to save & share movies"}
               </p>
             </div>
           </div>
           <button
             onClick={onClose}
+            aria-label="Close account dialog"
             className="text-text-secondary hover:text-text-primary p-2 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
           >
             <FaTimes />
@@ -108,7 +109,7 @@ export default function AuthModal({ isOpen, onClose, onSuccess }) {
             }}
             className={`flex-1 py-3 text-sm font-semibold text-center border-b-2 transition-all ${
               mode === "login"
-                ? "border-red-500 text-text-primary bg-slate-100 dark:bg-slate-800/50"
+                ? "border-[var(--accent)] text-text-primary bg-slate-100 dark:bg-slate-800/50"
                 : "border-transparent text-text-secondary hover:text-text-primary"
             }`}
           >
@@ -122,7 +123,7 @@ export default function AuthModal({ isOpen, onClose, onSuccess }) {
             }}
             className={`flex-1 py-3 text-sm font-semibold text-center border-b-2 transition-all ${
               mode === "register"
-                ? "border-red-500 text-text-primary bg-slate-100 dark:bg-slate-800/50"
+                ? "border-[var(--accent)] text-text-primary bg-slate-100 dark:bg-slate-800/50"
                 : "border-transparent text-text-secondary hover:text-text-primary"
             }`}
           >
@@ -131,7 +132,7 @@ export default function AuthModal({ isOpen, onClose, onSuccess }) {
         </div>
 
         {/* Form Content */}
-        <form onSubmit={handleSubmit} className="p-6 space-y-4 max-h-[75vh] overflow-y-auto">
+        <form onSubmit={handleSubmit} className="p-6 space-y-4 min-h-0 overflow-y-auto">
           {error && (
             <div className="p-3.5 bg-red-500/10 border border-red-500/30 rounded-xl flex items-center gap-3 text-xs text-red-400">
               <FaExclamationCircle className="shrink-0 text-base" />
@@ -153,7 +154,7 @@ export default function AuthModal({ isOpen, onClose, onSuccess }) {
                     placeholder="e.g. moviebuff or name@example.com"
                     value={emailOrUsername}
                     onChange={(e) => setEmailOrUsername(e.target.value)}
-                    className="w-full bg-surface dark:bg-slate-950 border border-border dark:border-slate-800 rounded-xl pl-10 pr-4 py-2.5 text-sm text-text-primary focus:outline-none focus:border-red-500 transition-colors"
+                    className="w-full bg-surface dark:bg-background border border-border dark:border-slate-800 rounded-xl pl-10 pr-4 py-2.5 text-sm text-text-primary focus:outline-none focus:border-[var(--accent)] transition-colors"
                   />
                 </div>
               </div>
@@ -170,7 +171,7 @@ export default function AuthModal({ isOpen, onClose, onSuccess }) {
                     placeholder="••••••••"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    className="w-full bg-surface dark:bg-slate-950 border border-border dark:border-slate-800 rounded-xl pl-10 pr-4 py-2.5 text-sm text-text-primary focus:outline-none focus:border-red-500 transition-colors"
+                    className="w-full bg-surface dark:bg-background border border-border dark:border-slate-800 rounded-xl pl-10 pr-4 py-2.5 text-sm text-text-primary focus:outline-none focus:border-[var(--accent)] transition-colors"
                   />
                 </div>
               </div>
@@ -189,7 +190,7 @@ export default function AuthModal({ isOpen, onClose, onSuccess }) {
                     placeholder="e.g. cinemafan"
                     value={username}
                     onChange={(e) => setUsername(e.target.value)}
-                    className="w-full bg-surface dark:bg-slate-950 border border-border dark:border-slate-800 rounded-xl pl-10 pr-4 py-2.5 text-sm text-text-primary focus:outline-none focus:border-red-500 transition-colors"
+                    className="w-full bg-surface dark:bg-background border border-border dark:border-slate-800 rounded-xl pl-10 pr-4 py-2.5 text-sm text-text-primary focus:outline-none focus:border-[var(--accent)] transition-colors"
                   />
                 </div>
               </div>
@@ -206,7 +207,7 @@ export default function AuthModal({ isOpen, onClose, onSuccess }) {
                     placeholder="name@example.com"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    className="w-full bg-surface dark:bg-slate-950 border border-border dark:border-slate-800 rounded-xl pl-10 pr-4 py-2.5 text-sm text-text-primary focus:outline-none focus:border-red-500 transition-colors"
+                    className="w-full bg-surface dark:bg-background border border-border dark:border-slate-800 rounded-xl pl-10 pr-4 py-2.5 text-sm text-text-primary focus:outline-none focus:border-[var(--accent)] transition-colors"
                   />
                 </div>
               </div>
@@ -223,7 +224,7 @@ export default function AuthModal({ isOpen, onClose, onSuccess }) {
                     placeholder="••••••••"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    className="w-full bg-surface dark:bg-slate-950 border border-border dark:border-slate-800 rounded-xl pl-10 pr-4 py-2.5 text-sm text-text-primary focus:outline-none focus:border-red-500 transition-colors"
+                    className="w-full bg-surface dark:bg-background border border-border dark:border-slate-800 rounded-xl pl-10 pr-4 py-2.5 text-sm text-text-primary focus:outline-none focus:border-[var(--accent)] transition-colors"
                   />
                 </div>
               </div>
@@ -237,7 +238,7 @@ export default function AuthModal({ isOpen, onClose, onSuccess }) {
                   placeholder="e.g. Alex Morgan"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  className="w-full bg-surface dark:bg-slate-950 border border-border dark:border-slate-800 rounded-xl px-4 py-2.5 text-sm text-text-primary focus:outline-none focus:border-red-500 transition-colors"
+                  className="w-full bg-surface dark:bg-background border border-border dark:border-slate-800 rounded-xl px-4 py-2.5 text-sm text-text-primary focus:outline-none focus:border-[var(--accent)] transition-colors"
                 />
               </div>
 
@@ -253,8 +254,8 @@ export default function AuthModal({ isOpen, onClose, onSuccess }) {
                       onClick={() => setSelectedAvatar(av)}
                       className={`h-11 rounded-xl flex items-center justify-center text-xl transition-all ${
                         selectedAvatar.emoji === av.emoji
-                          ? "ring-2 ring-red-500 scale-105 bg-slate-200 dark:bg-slate-800"
-                          : "bg-surface dark:bg-slate-950 hover:bg-slate-100 dark:hover:bg-slate-800/80"
+                          ? "ring-2 ring-[var(--accent)] scale-105 bg-slate-200 dark:bg-slate-800"
+                          : "bg-surface dark:bg-background hover:bg-slate-100 dark:hover:bg-slate-800/80"
                       }`}
                     >
                       {av.emoji}
@@ -272,7 +273,7 @@ export default function AuthModal({ isOpen, onClose, onSuccess }) {
                   placeholder="Tell others what movies you enjoy..."
                   value={bio}
                   onChange={(e) => setBio(e.target.value)}
-                  className="w-full bg-surface dark:bg-slate-950 border border-border dark:border-slate-800 rounded-xl p-3 text-sm text-white focus:outline-none focus:border-red-500 transition-colors resize-none"
+                  className="w-full bg-surface dark:bg-background border border-border dark:border-slate-800 rounded-xl p-3 text-sm text-text-primary focus:outline-none focus:border-[var(--accent)] transition-colors resize-none"
                 />
               </div>
             </>
@@ -281,7 +282,7 @@ export default function AuthModal({ isOpen, onClose, onSuccess }) {
           <button
             type="submit"
             disabled={loading}
-            className="w-full mt-2 py-3 bg-text-primary text-background font-bold rounded-xl shadow-xl transition-all duration-300 hover:opacity-90 disabled:opacity-50"
+            className="w-full mt-2 py-3 dialog-primary bg-[var(--accent)] text-black font-bold rounded shadow-xl transition-all duration-300 hover:opacity-90 disabled:opacity-50"
           >
             {loading ? (
               <span className="flex items-center justify-center gap-2">
@@ -289,7 +290,7 @@ export default function AuthModal({ isOpen, onClose, onSuccess }) {
                 Processing...
               </span>
             ) : mode === "login" ? (
-              "Sign In to Database"
+              "Sign in"
             ) : (
               "Create Account"
             )}

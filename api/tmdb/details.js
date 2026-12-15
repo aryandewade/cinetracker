@@ -1,32 +1,35 @@
 import https from 'https';
 
-export default function handler(req, res) {
+export default function handler(req, res, apiKey = process.env.TMDB_API_KEY) {
   const id = (req.query.id || '').replace('tmdb-', '');
   const mediaType = req.query.type === 'series' ? 'tv' : 'movie';
   if (!id) {
     return res.status(400).json({ error: 'ID parameter is required' });
   }
 
-  const TMDB_KEY = process.env.TMDB_API_KEY;
   // Fail closed if the key is missing — never fall back to a committed key.
-  if (!TMDB_KEY) {
+  if (!apiKey) {
     return res.status(500).json({ error: 'TMDB_API_KEY is not configured on the server.' });
   }
   const appendToResponse = mediaType === 'tv' ? 'credits,content_ratings' : 'credits,release_dates';
-  const tmdbUrl = `https://api.tmdb.org/3/${mediaType}/${id}?api_key=${TMDB_KEY}&append_to_response=${appendToResponse}`;
+  const tmdbUrl = `https://api.tmdb.org/3/${mediaType}/${id}?api_key=${apiKey}&append_to_response=${appendToResponse}`;
 
   https.get(tmdbUrl, (tmdbRes) => {
+    if (tmdbRes.statusCode !== 200) {
+      tmdbRes.resume();
+      return res.status(tmdbRes.statusCode === 404 ? 404 : 502).json({ error: 'Movie database unavailable.' });
+    }
     let data = '';
     tmdbRes.on('data', chunk => data += chunk);
     tmdbRes.on('end', () => {
       try {
         const details = JSON.parse(data);
-        let rated = 'G';
+        let rated;
         if (mediaType === 'tv') {
-          rated = details.content_ratings?.results?.find(r => r.iso_3166_1 === 'US')?.rating || 'TV-PG';
+          rated = details.content_ratings?.results?.find(r => r.iso_3166_1 === 'US')?.rating || 'N/A';
         } else {
           const releases = details.release_dates?.results?.find(r => r.iso_3166_1 === 'US')?.release_dates || [];
-          rated = releases.find(r => r.certification)?.certification || 'PG-13';
+          rated = releases.find(r => r.certification)?.certification || 'N/A';
         }
         const formattedDetails = {
           Title: details.title || details.name,
@@ -55,7 +58,7 @@ export default function handler(req, res) {
         res.status(500).json({ error: e.message });
       }
     });
-  }).on('error', err => {
-    res.status(500).json({ error: err.message });
+  }).setTimeout(7000, function () { this.destroy(new Error('Movie database timed out')); }).on('error', () => {
+    res.status(502).json({ error: 'Movie database unavailable.' });
   });
 }

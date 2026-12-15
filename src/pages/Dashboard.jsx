@@ -1,5 +1,4 @@
 import { useState } from "react";
-import Navbar from "../components/Navbar";
 import SearchBar from "../components/SearchBar";
 import AddModal from "../components/AddModal";
 import MediaCard from "../components/MediaCard";
@@ -11,23 +10,12 @@ import DetailsModal from "../components/DetailsModal";
 import ShareCardModal from "../components/ShareCardModal";
 import { groupByYearAndMonth } from "../utils/groupByDate";
 
-const Dashboard = ({
-  activeProfile,
-  profiles = [],
-  onUpdateData,
-  onSelectProfile,
-  onLogout,
-  sharedProfile = null,
-  onExitSharedView,
-  onOpenAuth,
-  onOpenCommunity,
-  authUser,
-}) => {
-  const [selected, setSelected] = useState(null);
+const Dashboard = ({ activeProfile, sharedProfile, view, onUpdateData, onSelectFilm }) => {
   const [editItem, setEditItem] = useState(null);
   const [confirmItem, setConfirmItem] = useState(null);
   const [showStats, setShowStats] = useState(false);
-  const [activeTab, setActiveTab] = useState("history"); // 'history' or 'watch-later'
+  const [sharedTab, setSharedTab] = useState("history");
+  const activeTab = sharedProfile ? sharedTab : view === "watchlist" ? "watch-later" : "history";
   const [detailsItem, setDetailsItem] = useState(null);
   const [shareCardItem, setShareCardItem] = useState(null);
 
@@ -52,7 +40,6 @@ const Dashboard = ({
     }
 
     persist(updated);
-    setSelected(null);
     setEditItem(null);
     setDetailsItem(null); // close details modal if it was open
   };
@@ -76,81 +63,20 @@ const Dashboard = ({
   const watchLaterCount = dataset.filter(i => i.status === 'watch-later').length;
 
   return (
-    <div className="min-h-screen bg-background transition-colors duration-300">
-      <Navbar
-        showStats={showStats}
-        setShowStats={setShowStats}
-        activeTab={activeTab}
-        setActiveTab={setActiveTab}
-        activeProfile={activeProfile}
-        profiles={profiles}
-        onSelectProfile={onSelectProfile}
-        onLogout={onLogout}
-        isSharedView={isSharedView}
-        onExitSharedView={onExitSharedView}
-        onOpenAuth={onOpenAuth}
-        onOpenCommunity={onOpenCommunity}
-        authUser={authUser}
-      />
-
-      <div className="px-6 pt-28 max-w-7xl mx-auto pb-20">
-        
-        {/* Shared View Profile Hero Header */}
-        {isSharedView && (
-          <div className="mb-10 mt-4 p-6 rounded-3xl bg-slate-100/50 dark:bg-slate-900/40 border border-slate-200/60 dark:border-slate-800/40 backdrop-blur-md flex flex-col md:flex-row items-center gap-6 animate-fade-in shadow-xl">
-            <div className={`w-24 h-24 rounded-3xl bg-gradient-to-tr ${sharedProfile.avatarBg || "from-slate-700 to-slate-900"} flex items-center justify-center text-5xl shadow-xl shrink-0`}>
-              {sharedProfile.avatar || "🍿"}
-            </div>
-            <div className="flex-1 text-center md:text-left">
-              <span className="text-[10px] bg-purple-600/10 text-purple-600 dark:bg-purple-600/20 dark:text-purple-400 font-extrabold px-3 py-1 rounded-full uppercase tracking-wider">CineTrack Shared Showcase</span>
-              <h1 className="text-3xl font-extrabold text-text-primary tracking-tight mt-2.5">
-                {sharedProfile.name || sharedProfile.username || "Member"}'s Showcase
-              </h1>
-              {sharedProfile.username && (
-                <p className="text-xs text-purple-500 dark:text-purple-400 font-mono mt-0.5">@{sharedProfile.username}</p>
-              )}
-              {sharedProfile.bio && (
-                <p className="text-text-secondary text-sm mt-1.5 italic max-w-2xl">
-                  "{sharedProfile.bio}"
-                </p>
-              )}
-            </div>
-            <div className="flex gap-3 shrink-0">
-              <button
-                onClick={() => setActiveTab('history')}
-                className={`px-5 py-3 rounded-2xl border text-center transition-all ${
-                  activeTab === 'history'
-                    ? 'bg-purple-600/20 border-purple-500/50 text-purple-400'
-                    : 'bg-slate-200/50 dark:bg-slate-950/60 border-border dark:border-slate-900 text-text-secondary hover:text-text-primary'
-                }`}
-              >
-                <p className="text-2xl font-extrabold">{watchedCount}</p>
-                <p className="text-[10px] uppercase font-bold tracking-wider mt-0.5">Watched</p>
-              </button>
-              <button
-                onClick={() => setActiveTab('watch-later')}
-                className={`px-5 py-3 rounded-2xl border text-center transition-all ${
-                  activeTab === 'watch-later'
-                    ? 'bg-purple-600/20 border-purple-500/50 text-purple-400'
-                    : 'bg-slate-200/50 dark:bg-slate-950/60 border-border dark:border-slate-900 text-text-secondary hover:text-text-primary'
-                }`}
-              >
-                <p className="text-2xl font-extrabold">{watchLaterCount}</p>
-                <p className="text-[10px] uppercase font-bold tracking-wider mt-0.5">Watch Later</p>
-              </button>
-            </div>
-          </div>
-        )}
-
-        {/* Regular Stats Section */}
-        {((showStats && activeTab === 'history') || (isSharedView && showStats)) && (
-          <div className="mb-12 animate-fade-in">
-            <div className="flex items-center gap-3 mb-6">
-              <span className="text-2xl">🔥</span>
-              <h2 className="text-3xl font-bold text-text-primary tracking-tight">
-                {isSharedView ? `${sharedProfile.name || 'Member'}'s Stats` : 'Your Stats'}
-              </h2>
-            </div>
+    <main className="library page-width">
+      <div className="library-head">
+        <div>
+          <h1 className="library-heading">{isSharedView ? `${sharedProfile.name || sharedProfile.username || "Member"}’s ${activeTab === "history" ? "diary" : "watchlist"}` : activeTab === "history" ? "My film diary" : "My watchlist"}</h1>
+          <p>{activeTab === "history" ? watchedCount : watchLaterCount} {(activeTab === "history" ? watchedCount : watchLaterCount) === 1 ? "entry" : "entries"}{isSharedView && sharedProfile.bio ? ` · ${sharedProfile.bio}` : ""}</p>
+        </div>
+        <div className="library-controls">
+          {isSharedView && <><button aria-pressed={sharedTab === "history"} onClick={() => setSharedTab("history")}>Diary</button><button aria-pressed={sharedTab === "watch-later"} onClick={() => setSharedTab("watch-later")}>Watchlist</button></>}
+          {activeTab === "history" && <button aria-pressed={showStats} onClick={() => setShowStats(!showStats)}>Watch stats</button>}
+        </div>
+      </div>
+      <div>
+        {showStats && activeTab === "history" && (
+          <div className="mb-8">
             <StatsPanel data={dataset.filter(i => i.status !== 'watch-later')} />
           </div>
         )}
@@ -158,7 +84,7 @@ const Dashboard = ({
         {/* Search Bar - only shown in regular interactive mode */}
         {!isSharedView && (
           <div className="mb-12">
-            <SearchBar onSelect={setSelected} />
+            <SearchBar onSelect={onSelectFilm} />
           </div>
         )}
 
@@ -171,19 +97,18 @@ const Dashboard = ({
                   ? `${sharedProfile.name || 'This user'} has no items in Watch Later.`
                   : `${sharedProfile.name || 'This user'} hasn't reviewed any movies or series yet.`
                 : activeTab === 'watch-later'
-                ? "No movies in Watch Later yet."
-                : "No movies watched yet."
+                ? "Your watchlist is empty."
+                : "Your diary is empty."
             }
             hint={
               isSharedView
-                ? "Check back later or explore other members in the Community tab."
+                ? ""
                 : undefined
             }
-            emoji={activeTab === 'watch-later' ? "⏳" : "🍿"}
             actionLabel={!isSharedView && activeTab === 'history' ? "Add your first movie" : undefined}
             onAction={
               !isSharedView && activeTab === 'history'
-                ? () => document.getElementById("cine-search-input")?.focus()
+                ? () => document.querySelector("[data-film-search]")?.focus()
                 : undefined
             }
           />
@@ -219,22 +144,6 @@ const Dashboard = ({
           </div>
         )}
 
-        {/* Add Movie Modal */}
-        {selected && (
-          <AddModal
-            item={{
-              id: selected.imdbID || selected.id,
-              title: selected.Title || selected.title,
-              poster: selected.Poster || selected.poster,
-              type: selected.Type || selected.type,
-              year: selected.Year || selected.year,
-              Year: selected.Year || selected.year,
-            }}
-            onClose={() => setSelected(null)}
-            onSave={addItem}
-          />
-        )}
-
         {/* Edit Review Modal */}
         {editItem && (
           <AddModal
@@ -261,7 +170,7 @@ const Dashboard = ({
             isSharedView={isSharedView}
             sharedProfile={sharedProfile}
             activeProfile={activeProfile}
-            onShareCard={setShareCardItem}
+            onShareCard={item => {setDetailsItem(null); setShareCardItem(item);}}
           />
         )}
 
@@ -286,7 +195,7 @@ const Dashboard = ({
           />
         )}
       </div>
-    </div>
+    </main>
   );
 };
 
