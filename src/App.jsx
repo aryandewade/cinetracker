@@ -12,6 +12,7 @@ import SearchBar from "./components/SearchBar";
 import AddModal from "./components/AddModal";
 import useModalA11y, { backdropClick } from "./hooks/useModalA11y";
 import { FiX } from "react-icons/fi";
+import { Analytics } from "@vercel/analytics/react";
 import "./App.css";
 
 function readList(key) {
@@ -361,5 +362,6 @@ export default function App() {
       }} />}
     <AuthModal isOpen={isAuthOpen} onClose={() => setIsAuthOpen(false)} onSuccess={handleAuthSuccess} />
     <CommunityModal isOpen={isCommunityOpen} onClose={() => setIsCommunityOpen(false)} onSelectSharedUser={setSharedProfile} />
+    <Analytics />
   </>;
 }
